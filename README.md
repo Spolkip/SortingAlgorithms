@@ -1,69 +1,34 @@
-# SortingAlgorithms
+# Advanced Sorting Algorithm Visualizer
 
-A Python-based sorting algorithm visualizer designed to help users understand and compare various sorting techniques through interactive animations.
+An interactive and feature-rich visualizer for sorting algorithms built with Python and Tkinter. This tool helps you understand how different sorting algorithms work by providing real-time visual feedback, step-by-step execution, complexity graphs, pseudocode highlighting, and statistical data.
 
-## 📦 Features
+## Features
+- **9 Sorting Algorithms**: Bubble, Insertion, Selection, Merge, Quick, Heap, Shell, Counting, and Radix Sort.
+- **Multiple Visualizations**: View arrays as Bars, Dots, Lines, or Color Gradients.
+- **Data Generation**: Generate Random, Sorted, Reversed, Nearly Sorted, or Few Unique arrays, or input custom values.
+- **Real-time Controls**: Adjust array size and simulation speed on the fly.
+- **Execution Modes**: Run the algorithm continuously, or use Step Mode to advance frame by frame.
+- **Visual Feedback**: Sound effects based on bar height (Windows only), color highlighting for comparisons and swaps, and real-time complexity tracking.
+- **Algorithm Information**: View detailed descriptions, time/space complexity, and Wikipedia links for each algorithm.
+- **Comparison & Tournament**: Compare two algorithms side-by-side or run a non-visual tournament to benchmark performance on identical data.
+- **History & Export**: Record your sorting sessions to replay later, or export run statistics to a CSV file.
+- **Dark & Light Themes**: Fully responsive UI with toggleable themes.
 
-- Visualize popular sorting algorithms in real-time
-- Compare algorithm performance and behavior
-- User-friendly interface built with Tkinter
-- Modular codebase for easy extension and customization
+## Requirements
+- Python 3.6 or higher.
+- Built-in Tkinter library.
 
-## 🧠 Implemented Algorithms
-
-- Bubble Sort
-- Insertion Sort
-- Selection Sort
-- Merge Sort
-- Quick Sort
-- Heap Sort
-- Counting Sort
-- Radix Sort
-- Shell Sort
-- Cocktail Sort
-- Gnome Sort
-- Comb Sort
-- Tim Sort
-- Bitonic Sort
-- Bogo Sort (for educational purposes)
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Python 3.6 or higher
-
-### Installation
-
-1. Clone the repository:
-   ```
-   bash
-   git clone https://github.com/Spolkip/SortingAlgorithms.git
-   cd SortingAlgorithms
-   ```
-
-## Running the application 
-
-```
+## Running the Visualizer
+Simply execute the main script:
+```bash
 python main_app.py
 ```
 
-## Project Structure
+## Running Tests
+Run the standalone test script to verify all sorting algorithms:
+```bash
+python run_tests.py
+```
 
-- main_app.py – Entry point of the application
-
-- sorting_algorithms.py – Implementations of sorting algorithms
-
-- visualizer.py – Handles the visualization logic
-
-- ui_setup.py – Sets up the user interface components
-
-- constants.py – Contains constant values used across the application
-
-- algorithms_info.py – Provides information about each algorithm
-
-- record_sorting.py – Manages recording and playback of sorting sessions
-
-## 🤝 Contributing
-
-Contributions are welcome! Please fork the repository and submit a pull request for any enhancements or bug fixes.
+## License
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.

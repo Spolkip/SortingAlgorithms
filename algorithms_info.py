@@ -18,7 +18,8 @@ def create_algorithm_info():
                 "complexity": "Time: O(n²)\nSpace: O(1)",
                 "best_case": "O(n) - when array is already sorted",
                 "worst_case": "O(n²) - when array is reverse sorted",
-                "stable": True
+                "stable": True,
+                "wiki": "https://en.wikipedia.org/wiki/Bubble_sort"
             },
             "Insertion Sort": {
                 "description": "Builds the final sorted array one item at a time by comparisons.",
@@ -36,7 +37,8 @@ def create_algorithm_info():
                 "complexity": "Time: O(n²)\nSpace: O(1)",
                 "best_case": "O(n) - when array is already sorted",
                 "worst_case": "O(n²) - when array is reverse sorted",
-                "stable": True
+                "stable": True,
+                "wiki": "https://en.wikipedia.org/wiki/Insertion_sort"
             },
             "Selection Sort": {
                 "description": "Repeatedly finds the minimum element from unsorted part and puts it at the beginning.",
@@ -54,7 +56,8 @@ def create_algorithm_info():
                 "complexity": "Time: O(n²)\nSpace: O(1)",
                 "best_case": "O(n²)",
                 "worst_case": "O(n²)",
-                "stable": False
+                "stable": False,
+                "wiki": "https://en.wikipedia.org/wiki/Selection_sort"
             },
             "Merge Sort": {
                 "description": "Divides the array into halves, sorts them, and then merges the sorted halves.",
@@ -73,7 +76,8 @@ def create_algorithm_info():
                 "complexity": "Time: O(n log n)\nSpace: O(n)",
                 "best_case": "O(n log n)",
                 "worst_case": "O(n log n)",
-                "stable": True
+                "stable": True,
+                "wiki": "https://en.wikipedia.org/wiki/Merge_sort"
             },
             "Quick Sort": {
                 "description": "Picks a pivot element and partitions the array around the pivot.",
@@ -100,7 +104,8 @@ def create_algorithm_info():
                 "complexity": "Time: O(n log n) avg\nSpace: O(log n)",
                 "best_case": "O(n log n)",
                 "worst_case": "O(n²)",
-                "stable": False
+                "stable": False,
+                "wiki": "https://en.wikipedia.org/wiki/Quicksort"
             },
             "Heap Sort": {
                 "description": "Builds a heap from the array and repeatedly extracts the maximum element.",
@@ -123,7 +128,8 @@ def create_algorithm_info():
                 "complexity": "Time: O(n log n)\nSpace: O(1)",
                 "best_case": "O(n log n)",
                 "worst_case": "O(n log n)",
-                "stable": False
+                "stable": False,
+                "wiki": "https://en.wikipedia.org/wiki/Heapsort"
             },
             "Shell Sort": {
                 "description": "Generalization of insertion sort that allows exchange of far items.",
@@ -146,7 +152,8 @@ def create_algorithm_info():
                 "complexity": "Time: O(n^(3/2))\nSpace: O(1)",
                 "best_case": "O(n log n)",
                 "worst_case": "O(n²)",
-                "stable": False
+                "stable": False,
+                "wiki": "https://en.wikipedia.org/wiki/Shellsort"
             },
             "Radix Sort": {
                 "description": "Sorts numbers digit by digit starting from least significant digit.",
@@ -161,7 +168,8 @@ def create_algorithm_info():
                 "complexity": "Time: O(nk)\nSpace: O(n+k)",
                 "best_case": "O(nk)",
                 "worst_case": "O(nk)",
-                "stable": True
+                "stable": True,
+                "wiki": "https://en.wikipedia.org/wiki/Radix_sort"
             },
             "Counting Sort": {
                 "description": "Counts occurrences of each element and calculates positions in output.",
@@ -189,9 +197,85 @@ def create_algorithm_info():
                 "complexity": "Time: O(n+k)\nSpace: O(n+k)",
                 "best_case": "O(n+k)",
                 "worst_case": "O(n+k)",
-                "stable": True
+                "stable": True,
+                "wiki": "https://en.wikipedia.org/wiki/Counting_sort"
+            },
+            "Bogo Sort": {
+                "description": "A highly inefficient algorithm that randomly shuffles the array until it is sorted.",
+                "pseudocode": """procedure bogoSort(A : list)
+        while not isSorted(A) do
+            shuffle(A)
+        end while
+    end procedure""",
+                "complexity": "Time: O((n+1)!)\nSpace: O(1)",
+                "best_case": "O(n)",
+                "worst_case": "O(∞)",
+                "stable": False,
+                "wiki": "https://en.wikipedia.org/wiki/Bogosort"
+            },
+            "Cocktail Shaker Sort": {
+                "description": "A variation of Bubble Sort that sorts in both directions on each pass.",
+                "pseudocode": """procedure cocktailShakerSort(A : list)
+        swapped = true
+        while swapped do
+            swapped = false
+            for i = 0 to length(A)-2 do
+                if A[i] > A[i+1] then swap(A[i], A[i+1]); swapped = true
+            end for
+            if not swapped then break
+            swapped = false
+            for i = length(A)-2 downto 0 do
+                if A[i] > A[i+1] then swap(A[i], A[i+1]); swapped = true
+            end for
+        end while
+    end procedure""",
+                "complexity": "Time: O(n²)\nSpace: O(1)",
+                "best_case": "O(n)",
+                "worst_case": "O(n²)",
+                "stable": True,
+                "wiki": "https://en.wikipedia.org/wiki/Cocktail_shaker_sort"
+            },
+            "Gnome Sort": {
+                "description": "Similar to insertion sort but moving elements to their proper place by a series of swaps.",
+                "pseudocode": """procedure gnomeSort(A : list)
+        pos = 0
+        while pos < length(A) do
+            if pos == 0 or A[pos] >= A[pos-1] then
+                pos = pos + 1
+            else
+                swap(A[pos], A[pos-1])
+                pos = pos - 1
+            end if
+        end while
+    end procedure""",
+                "complexity": "Time: O(n²)\nSpace: O(1)",
+                "best_case": "O(n)",
+                "worst_case": "O(n²)",
+                "stable": True,
+                "wiki": "https://en.wikipedia.org/wiki/Gnome_sort"
+            },
+            "Tim Sort": {
+                "description": "A hybrid sorting algorithm derived from merge sort and insertion sort (Python's built-in).",
+                "pseudocode": """procedure timSort(A : list)
+        for i = 0 to length(A)-1 by 32 do
+            insertionSort(A, i, min(i+31, length(A)-1))
+        end for
+        size = 32
+        while size < length(A) do
+            for left = 0 to length(A)-1 by 2*size do
+                mid = left + size - 1
+                right = min(left + 2*size - 1, length(A)-1)
+                if mid < right then merge(A, left, mid, right)
+            end for
+            size = 2 * size
+        end while
+    end procedure""",
+                "complexity": "Time: O(n log n)\nSpace: O(n)",
+                "best_case": "O(n)",
+                "worst_case": "O(n log n)",
+                "stable": True,
+                "wiki": "https://en.wikipedia.org/wiki/Timsort"
             }
         }
-
 
 algorithm_info = create_algorithm_info()

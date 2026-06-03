@@ -5,13 +5,13 @@ class SortingRecorder:
         self.start_time = 0
         self.comparisons = 0
         self.swaps = 0
-        self.accesses = 0  # Add this line
+        self.accesses = 0  
     
     def start_recording(self):
         self.start_time = time.time()
         self.comparisons = 0
         self.swaps = 0
-        self.accesses = 0  # Add this line
+        self.accesses = 0 
     
     def update_stats(self, comparisons, swaps, accesses):  # Update this method
         self.comparisons = comparisons
