@@ -109,61 +109,44 @@ def merge_sort(arr, bar_color, bar_highlight, order="Ascending", log_callback=No
 
     yield from sort_range(0, len(arr) - 1)
 
-# ── Quick Sort ────────────────────────────────────────────────────────────────
-# _partition is now a plain function (not a generator) that returns a tuple.
-# _quick_sort yields its own visualisation frames around the partition call.
-
 def quick_sort(arr, bar_color, bar_highlight, order="Ascending", log_callback=None):
-    yield from _quick_sort(arr, 0, len(arr)-1, bar_color, bar_highlight, order, log_callback)
-
-def _quick_sort(arr, low, high, bar_color, bar_highlight, order, log_callback=None):
     comparisons = swaps = accesses = 0
-    if low < high:
-        # Yield each swap frame produced during partitioning
-        for frame in _partition_gen(arr, low, high, bar_color, bar_highlight, order, log_callback):
-            yield frame
 
-        # After partitioning, read the final pivot position
-        pi = _partition_result[0]
-        comparisons += _partition_result[1]
-        swaps      += _partition_result[2]
-        accesses   += _partition_result[3]
-
-        yield arr, [bar_highlight if x == pi else bar_color for x in range(len(arr))], comparisons, swaps, accesses
-        yield from _quick_sort(arr, low, pi - 1, bar_color, bar_highlight, order, log_callback)
-        yield from _quick_sort(arr, pi + 1, high, bar_color, bar_highlight, order, log_callback)
-    yield arr, [bar_color for _ in range(len(arr))], comparisons, swaps, accesses
-
-# Module-level mutable store so _partition_gen can communicate its return value
-_partition_result = [0, 0, 0, 0]  # [pivot_index, comparisons, swaps, accesses]
-
-def _partition_gen(arr, low, high, bar_color, bar_highlight, order, log_callback=None):
-    """Generator that yields swap frames and stores its result in _partition_result."""
-    comparisons = swaps = accesses = 0
-    pivot = arr[high]
-    accesses += 1
-    i = low - 1
-    for j in range(low, high):
-        comparisons += 1
+    def partition(low, high):
+        nonlocal comparisons, swaps, accesses
+        pivot = arr[high]
         accesses += 1
-        if (order == "Ascending" and arr[j] < pivot) or (order == "Descending" and arr[j] > pivot):
-            i += 1
-            if log_callback:
-                log_callback(f"Swapping {arr[i]} (index {i}) with {arr[j]} (index {j})")
-            swaps += 1
-            accesses += 2
-            arr[i], arr[j] = arr[j], arr[i]
-            yield arr, [bar_highlight if x == i or x == j else bar_color for x in range(len(arr))], comparisons, swaps, accesses
-    # Place pivot
-    if log_callback:
-        log_callback(f"Placing pivot {pivot} at index {i+1}")
-    swaps += 1
-    accesses += 2
-    arr[i + 1], arr[high] = arr[high], arr[i + 1]
-    _partition_result[0] = i + 1
-    _partition_result[1] = comparisons
-    _partition_result[2] = swaps
-    _partition_result[3] = accesses
+        i = low - 1
+        for j in range(low, high):
+            comparisons += 1
+            accesses += 1
+            if (order == "Ascending" and arr[j] < pivot) or (order == "Descending" and arr[j] > pivot):
+                i += 1
+                if log_callback:
+                    log_callback(f"Swapping {arr[i]} (index {i}) with {arr[j]} (index {j})")
+                swaps += 1
+                accesses += 2
+                arr[i], arr[j] = arr[j], arr[i]
+                yield arr, [bar_highlight if x in (i, j) else bar_color for x in range(len(arr))], comparisons, swaps, accesses
+
+        pivot_index = i + 1
+        if log_callback:
+            log_callback(f"Placing pivot {pivot} at index {pivot_index}")
+        swaps += 1
+        accesses += 2
+        arr[pivot_index], arr[high] = arr[high], arr[pivot_index]
+        return pivot_index
+
+    def sort_range(low, high):
+        if low < high:
+            pivot_index = yield from partition(low, high)
+            yield arr, [bar_highlight if x == pivot_index else bar_color for x in range(len(arr))], comparisons, swaps, accesses
+            yield from sort_range(low, pivot_index - 1)
+            yield from sort_range(pivot_index + 1, high)
+        yield arr, [bar_color for _ in range(len(arr))], comparisons, swaps, accesses
+
+    yield from sort_range(0, len(arr) - 1)
+
 
 def heap_sort(arr, bar_color, bar_highlight, order="Ascending", log_callback=None):
     comparisons = swaps = accesses = 0

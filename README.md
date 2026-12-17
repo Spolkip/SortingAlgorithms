@@ -6,6 +6,10 @@ A Python and Tkinter desktop app for learning how sorting algorithms work. Watch
 
 [Getting started](#getting-started) · [First run](#your-first-sort) · [Settings](#settings-and-controls) · [Console and results](#console-and-results) · [Learning tools](#learning-tools)
 
+## Why I built this
+
+This project grew out of a class assignment to implement and compare sorting algorithms. I wanted to take the assignment further by making it easier to see how each algorithm works and why different inputs change the results. I added step-by-step animation, side-by-side comparisons, pseudocode, and complexity views so others could use it to learn and experiment, too.
+
 ## Getting started
 
 You need Git and a Python 3 installation with Tkinter. Run `python -m tkinter` to check that Tkinter can open a window. On Linux, install your distribution's Tkinter package if the check fails.
@@ -16,7 +20,11 @@ cd SortingAlgorithms
 python main_app.py
 ```
 
-Use `python3` if that is how you launch Python on your system. The basic visualizer uses the standard library. Install the optional packages for the features you want to use.
+Use `python3` if that is how you launch Python on your system. The basic visualizer uses the standard library. To enable image loading and MIDI sound, install both optional packages from [requirements.txt](requirements.txt).
+
+```bash
+python -m pip install -r requirements.txt
+```
 
 | Optional feature | Install | What you need |
 | --- | --- | --- |
@@ -90,7 +98,7 @@ Open **Custom Code** to see the included Python example. Edit the `custom_sort` 
 python run_tests.py
 ```
 
-The test runner checks ascending and descending sorting, empty and single-item inputs, recording, and cumulative Merge Sort metrics.
+The test runner checks ascending and descending sorting, empty and single-item inputs, recording, and cumulative Merge Sort and Quick Sort metrics. GitHub Actions runs the suite on Windows and Linux with Python 3.13, both before and after installing the optional dependencies.
 
 | File | Role |
 | --- | --- |

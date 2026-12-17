@@ -1,0 +1,5 @@
+# Optional image loading
+Pillow
+
+# Optional MIDI sound
+pygame

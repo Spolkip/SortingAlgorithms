@@ -1,3 +1,5 @@
+from itertools import zip_longest
+
 from sorting_algorithms import (
     bubble_sort, insertion_sort, selection_sort, merge_sort,
     quick_sort, heap_sort, shell_sort, counting_sort, radix_sort,
@@ -59,3 +61,26 @@ def test_merge_sort_accumulates_metrics():
             assert result == final_array
             assert colors == ["base"] * len(data)
             assert previous == totals
+
+
+def test_quick_sort_accumulates_metrics():
+    ascending = quick_sort([4, 1, 3, 2], "base", "highlight", "Ascending")
+    descending = quick_sort([4, 1, 3, 2], "base", "highlight", "Descending")
+    previous = [(0, 0, 0), (0, 0, 0)]
+    final_frames = [None, None]
+    for pair in zip_longest(ascending, descending):
+        for index, frame in enumerate(pair):
+            if frame is None:
+                continue
+            counts = frame[2:]
+            assert all(count >= prior for count, prior in zip(counts, previous[index]))
+            previous[index] = counts
+            final_frames[index] = frame
+
+    assert final_frames == [
+        ([1, 2, 3, 4], ["base"] * 4, 4, 4, 14),
+        ([4, 3, 2, 1], ["base"] * 4, 4, 5, 16),
+    ]
+
+    for data in ([], [42]):
+        assert [frame[2:] for frame in quick_sort(data, "base", "highlight")] == [(0, 0, 0)]
