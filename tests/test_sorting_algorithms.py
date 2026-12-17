@@ -42,3 +42,20 @@ def test_sorting_empty(algo):
 
 def test_sorting_single(algo):
     assert run_sort(algo, [42], "Ascending") == [42]
+
+
+def test_merge_sort_accumulates_metrics():
+    for order, expected in (("Ascending", [1, 2, 3, 4]), ("Descending", [4, 3, 2, 1])):
+        for data, final_array, totals in (
+            ([], [], (0, 0, 0)),
+            ([42], [42], (0, 0, 0)),
+            ([4, 1, 3, 2], expected, (5, 8, 16)),
+        ):
+            previous = (0, 0, 0)
+            for result, colors, comparisons, swaps, accesses in merge_sort(data, "base", "highlight", order):
+                current = (comparisons, swaps, accesses)
+                assert all(count >= prior for count, prior in zip(current, previous))
+                previous = current
+            assert result == final_array
+            assert colors == ["base"] * len(data)
+            assert previous == totals

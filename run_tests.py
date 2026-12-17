@@ -6,6 +6,7 @@ if __name__ == "__main__":
     test_sorting_recorder_init()
     test_sorting_recorder_update_stats()
     test_sorting_recorder_start_recording()
+    test_merge_sort_accumulates_metrics()
     
     for algo in ALGORITHMS:
         print(f"Testing {algo.__name__}...")

@@ -66,40 +66,48 @@ def selection_sort(arr, bar_color, bar_highlight, order="Ascending", log_callbac
     yield arr, [bar_color for _ in range(n)], comparisons, swaps, accesses
 
 def merge_sort(arr, bar_color, bar_highlight, order="Ascending", log_callback=None):
-    yield from _merge_sort(arr, 0, len(arr)-1, bar_color, bar_highlight, order, log_callback)
-
-def _merge_sort(arr, l, r, bar_color, bar_highlight, order, log_callback=None):
     comparisons = swaps = accesses = 0
-    if l < r:
-        m = (l + r) // 2
-        yield from _merge_sort(arr, l, m, bar_color, bar_highlight, order, log_callback)
-        yield from _merge_sort(arr, m + 1, r, bar_color, bar_highlight, order, log_callback)
-        yield from _merge(arr, l, m, r, bar_color, bar_highlight, order, log_callback)
-    yield arr, [bar_color for _ in range(len(arr))], comparisons, swaps, accesses
 
-def _merge(arr, l, m, r, bar_color, bar_highlight, order, log_callback=None):
-    comparisons = swaps = accesses = 0
-    left = arr[l:m+1]
-    right = arr[m+1:r+1]
-    accesses += (m - l + 1) + (r - m)
-    i = j = 0
-    for k in range(l, r+1):
-        if i < len(left) and (j >= len(right) or
-            (order == "Ascending" and left[i] <= right[j]) or
-            (order == "Descending" and left[i] >= right[j])):
-            comparisons += 1
+    def merge(first, middle, last):
+        nonlocal comparisons, swaps, accesses
+        left = arr[first:middle + 1]
+        right = arr[middle + 1:last + 1]
+        # Count reads from the main array when copying into the merge buffers.
+        accesses += len(left) + len(right)
+        i = j = 0
+        for k in range(first, last + 1):
+            if i < len(left) and j < len(right):
+                comparisons += 1
+                take_left = (
+                    (order == "Ascending" and left[i] <= right[j])
+                    or (order == "Descending" and left[i] >= right[j])
+                )
+            else:
+                take_left = i < len(left)
+
+            if take_left:
+                arr[k] = left[i]
+                i += 1
+            else:
+                arr[k] = right[j]
+                j += 1
+
+            # The Swaps counter tracks placements for merge sort.
+            swaps += 1
             accesses += 1
-            arr[k] = left[i]
-            i += 1
-        else:
-            comparisons += 1
-            accesses += 1
-            arr[k] = right[j]
-            j += 1
-        swaps += 1
-        if log_callback:
-            log_callback(f"Placing {arr[k]} at index {k}")
-        yield arr, [bar_highlight if x == k else bar_color for x in range(len(arr))], comparisons, swaps, accesses
+            if log_callback:
+                log_callback(f"Placing {arr[k]} at index {k}")
+            yield arr, [bar_highlight if x == k else bar_color for x in range(len(arr))], comparisons, swaps, accesses
+
+    def sort_range(first, last):
+        if first < last:
+            middle = (first + last) // 2
+            yield from sort_range(first, middle)
+            yield from sort_range(middle + 1, last)
+            yield from merge(first, middle, last)
+        yield arr, [bar_color for _ in range(len(arr))], comparisons, swaps, accesses
+
+    yield from sort_range(0, len(arr) - 1)
 
 # ── Quick Sort ────────────────────────────────────────────────────────────────
 # _partition is now a plain function (not a generator) that returns a tuple.
