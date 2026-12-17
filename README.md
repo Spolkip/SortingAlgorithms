@@ -1,5 +1,7 @@
 # Advanced Sorting Algorithm Visualizer
 
+[![Tests](https://github.com/Spolkip/SortingAlgorithms/actions/workflows/tests.yml/badge.svg)](https://github.com/Spolkip/SortingAlgorithms/actions/workflows/tests.yml)
+
 A Python and Tkinter desktop app for learning how sorting algorithms work. Watch values move, step through a sort one frame at a time, and compare how different algorithms handle the same input.
 
 ![The sorting visualizer with Bubble Sort selected, numeric bars on the left, and pseudocode on the right](docs/screenshots/sorting-visualizer.png)
@@ -63,7 +65,11 @@ python -m pip install -r requirements.txt
 
 ## Console and results
 
-The **Console** tab shows timestamped messages for array generation, sorting actions, completion, and errors. The counters above the canvas show elapsed time, comparisons, swaps, and accesses. For Merge Sort, **Swaps** counts placements into the main array.
+The **Console** tab shows timestamped messages for array generation, sorting actions, completion, and errors. The counters above the canvas show elapsed time, comparisons, swaps, and accesses.
+
+The counters reflect the operations instrumented by each algorithm. **Comparisons** tracks ordering checks between values. Counting Sort and Radix Sort use buckets in their sorting passes, so those passes report zero comparisons. **Swaps** also counts moves or placements in algorithms that build or merge an output. Access counts depend on which arrays each algorithm instruments.
+
+Radix Sort accepts signed integers. Counting Sort uses Merge Sort when the value range needs more than 4,096 buckets. Bogo Sort reports the run as incomplete if the array is still unsorted after 500 shuffles.
 
 - **Compare** animates two algorithms side by side on copies of the same starting array. Enter two names separated by a comma, such as `Bubble Sort, Merge Sort`.
 - **Tourney** runs the nine standard algorithms on copies of the current array and prints a ranking by elapsed time, along with comparison counts. Timings vary with the machine and input.

@@ -226,21 +226,26 @@ def shell_sort(arr, bar_color, bar_highlight, order="Ascending", log_callback=No
     yield arr, [bar_color for _ in range(len(arr))], comparisons, swaps, accesses
 
 def counting_sort(arr, bar_color, bar_highlight, order="Ascending", log_callback=None):
-    """Fixed: highlight uses loop index, not element value."""
+    """Use a bounded count array and fall back to Merge Sort for wide ranges."""
     comparisons = swaps = accesses = 0
     if not arr:
         yield arr, [], comparisons, swaps, accesses
         return
 
-    max_val = max(arr)
-    min_val = min(arr)
-    range_val = max_val - min_val + 1
-    count = [0] * range_val
+    min_value = min(arr)
+    bucket_count = max(arr) - min_value + 1
+    if bucket_count > 4096:
+        if log_callback:
+            log_callback("Counting Sort range exceeds 4,096 buckets. Switching to Merge Sort.")
+        yield from merge_sort(arr, bar_color, bar_highlight, order, log_callback)
+        return
+
+    count = [0] * bucket_count
     output = [0] * len(arr)
 
     # Count occurrences – highlight the position being counted
     for idx, num in enumerate(arr):
-        count[num - min_val] += 1
+        count[num - min_value] += 1
         accesses += 1
         yield arr, [bar_highlight if x == idx else bar_color for x in range(len(arr))], comparisons, swaps, accesses
 
@@ -255,12 +260,11 @@ def counting_sort(arr, bar_color, bar_highlight, order="Ascending", log_callback
             yield arr, [bar_color for _ in range(len(arr))], comparisons, swaps, accesses
 
     # Build output array
-    src = list(reversed(range(len(arr))))
-    for idx in src:
+    for idx in reversed(range(len(arr))):
         num = arr[idx]
-        out_pos = count[num - min_val] - 1
+        out_pos = count[num - min_value] - 1
         output[out_pos] = num
-        count[num - min_val] -= 1
+        count[num - min_value] -= 1
         accesses += 1
         swaps += 1
         yield output.copy(), [bar_highlight if x == out_pos else bar_color for x in range(len(output))], comparisons, swaps, accesses
@@ -268,24 +272,24 @@ def counting_sort(arr, bar_color, bar_highlight, order="Ascending", log_callback
     yield output, [bar_color for _ in range(len(output))], comparisons, swaps, accesses
 
 def radix_sort(arr, bar_color, bar_highlight, order="Ascending", log_callback=None):
-    """Fixed: highlight uses loop index, not element value."""
+    """Sort signed integers by using nonnegative keys for digit extraction."""
     comparisons = swaps = accesses = 0
     if not arr:
         yield arr, [], comparisons, swaps, accesses
         return
 
-    max_num = max(arr)
-    exp = 1
+    offset = -min(0, min(arr))
+    max_key = max(arr) + offset
+    place = 1
 
-    while max_num // exp > 0:
+    while max_key // place > 0:
         output = [0] * len(arr)
         count = [0] * 10
 
         # Count pass – highlight by index
         for idx, num in enumerate(arr):
-            index = (num // exp) % 10
-            count[index] += 1
-            comparisons += 1
+            digit = ((num + offset) // place) % 10
+            count[digit] += 1
             accesses += 1
             yield arr, [bar_highlight if x == idx else bar_color for x in range(len(arr))], comparisons, swaps, accesses
 
@@ -299,10 +303,9 @@ def radix_sort(arr, bar_color, bar_highlight, order="Ascending", log_callback=No
                 yield arr, [bar_color for _ in range(len(arr))], comparisons, swaps, accesses
 
         # Build output – highlight destination position
-        src = list(reversed(range(len(arr))))
-        for idx in src:
+        for idx in reversed(range(len(arr))):
             num = arr[idx]
-            digit = (num // exp) % 10
+            digit = ((num + offset) // place) % 10
             out_pos = count[digit] - 1
             output[out_pos] = num
             count[digit] -= 1
@@ -310,33 +313,45 @@ def radix_sort(arr, bar_color, bar_highlight, order="Ascending", log_callback=No
             accesses += 1
             yield output.copy(), [bar_highlight if x == out_pos else bar_color for x in range(len(output))], comparisons, swaps, accesses
 
-        arr = output.copy()
-        exp *= 10
+        arr = output
+        place *= 10
 
     yield arr, [bar_color for _ in range(len(arr))], comparisons, swaps, accesses
 
+class BogoSortLimitReached(RuntimeError):
+    """Bogo Sort exhausted the shuffle limit before sorting the input."""
+
+
 def bogo_sort(arr, bar_color, bar_highlight, order="Ascending", log_callback=None):
     comparisons = swaps = accesses = 0
-    n = len(arr)
-    if n <= 1:
-        yield arr, [bar_color for _ in range(n)], comparisons, swaps, accesses
-        return
-        
-    def is_sorted(a):
-        for i in range(len(a) - 1):
-            if order == "Ascending" and a[i] > a[i+1]: return False
-            if order == "Descending" and a[i] < a[i+1]: return False
+    size = len(arr)
+
+    def is_sorted():
+        nonlocal comparisons, accesses
+        for index in range(size - 1):
+            left, right = arr[index], arr[index + 1]
+            comparisons += 1
+            accesses += 2
+            if (order == "Ascending" and left > right) or (order == "Descending" and left < right):
+                return False
         return True
-        
-    max_iters = 500
-    iters = 0
-    while not is_sorted(arr) and iters < max_iters:
-        iters += 1
-        random.shuffle(arr)
-        swaps += n
-        accesses += n
-        yield arr, [bar_highlight if x == random.randint(0,n-1) else bar_color for x in range(n)], comparisons, swaps, accesses
-    yield arr, [bar_color for _ in range(n)], comparisons, swaps, accesses
+
+    max_shuffles = 500
+    for shuffle_count in range(max_shuffles + 1):
+        if is_sorted():
+            yield arr, [bar_color] * size, comparisons, swaps, accesses
+            return
+        if shuffle_count == max_shuffles:
+            raise BogoSortLimitReached(f"Bogo Sort reached {max_shuffles} shuffles and left the array unsorted.")
+        for index in range(size - 1, 0, -1):
+            other_index = random.randrange(index + 1)
+            if index != other_index:
+                arr[index], arr[other_index] = arr[other_index], arr[index]
+                swaps += 1
+                accesses += 2
+        colors = [bar_color] * size
+        colors[random.randrange(size)] = bar_highlight
+        yield arr, colors, comparisons, swaps, accesses
 
 def cocktail_shaker_sort(arr, bar_color, bar_highlight, order="Ascending", log_callback=None):
     comparisons = swaps = accesses = 0

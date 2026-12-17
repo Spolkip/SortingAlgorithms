@@ -50,6 +50,7 @@ class BigOGrapher:
         sizes = [10, 50, 100, 200, 300, 400, 500]
         results1 = []
         results2 = []
+        skipped = False
         
         algo1_name = self.algo1_var.get()
         algo2_name = self.algo2_var.get()
@@ -58,9 +59,12 @@ class BigOGrapher:
             for size in sizes:
                 if not self.running: break
                 ops1 = self._measure_ops(algo1_name, size)
-                results1.append((size, ops1))
                 ops2 = self._measure_ops(algo2_name, size)
-                results2.append((size, ops2))
+                if ops1 is not None:
+                    results1.append((size, ops1))
+                if ops2 is not None:
+                    results2.append((size, ops2))
+                skipped |= ops1 is None or ops2 is None
                 
             if self.running:
                 self.frame.after(0, self.plot_results, sizes, results1, results2, algo1_name, algo2_name)
@@ -69,7 +73,8 @@ class BigOGrapher:
         finally:
             self.running = False
             self.frame.after(0, lambda: self.run_btn.config(state=tk.NORMAL))
-            self.frame.after(0, lambda: self.status_lbl.config(text="Analysis complete!"))
+            message = "Skipped runs that reached the shuffle limit." if skipped else "Analysis complete!"
+            self.frame.after(0, lambda: self.status_lbl.config(text=message))
 
     def _measure_ops(self, algo_name, size):
         import random
@@ -102,6 +107,8 @@ class BigOGrapher:
         try:
             for _ in generator:
                 steps += 1
+        except sorting_algorithms.BogoSortLimitReached:
+            return None
         except Exception:
             pass
         return steps

@@ -156,12 +156,13 @@ def create_algorithm_info():
                 "wiki": "https://en.wikipedia.org/wiki/Shellsort"
             },
             "Radix Sort": {
-                "description": "Sorts numbers digit by digit starting from least significant digit.",
+                "description": "Sorts signed integers from the least significant digit up, using an offset for negative keys.",
                 "pseudocode": """procedure radixSort(A : list)
-        max = find maximum number in A
+        offset = -min(0, minimum value in A)
+        max = maximum value in A + offset
         exp = 1
         while max/exp > 0 do
-            countingSort(A, exp)
+            stableSortByDigit(A, exp, offset)
             exp = exp * 10
         end while
     end procedure""",
@@ -172,44 +173,50 @@ def create_algorithm_info():
                 "wiki": "https://en.wikipedia.org/wiki/Radix_sort"
             },
             "Counting Sort": {
-                "description": "Counts occurrences of each element and calculates positions in output.",
+                "description": "Counts occurrences to place values in order. Ranges wider than 4,096 buckets use Merge Sort.",
                 "pseudocode": """procedure countingSort(A : list)
-        max = find maximum number in A
-        count = array of size max+1 initialized to 0
+        min = minimum value in A
+        width = maximum value in A - min + 1
+        if width > 4096 then return mergeSort(A)
+        count = array of size width initialized to 0
         output = array of size length(A)
         
         // Store count of each element
         for i = 0 to length(A)-1 do
-            count[A[i]] = count[A[i]] + 1
+            count[A[i] - min] = count[A[i] - min] + 1
         end for
         
         // Change count[i] to position in output
-        for i = 1 to max do
+        for i = 1 to width-1 do
             count[i] = count[i] + count[i-1]
         end for
         
         // Build output array
         for i = length(A)-1 downto 0 do
-            output[count[A[i]]-1] = A[i]
-            count[A[i]] = count[A[i]] - 1
+            bucket = A[i] - min
+            output[count[bucket]-1] = A[i]
+            count[bucket] = count[bucket] - 1
         end for
     end procedure""",
-                "complexity": "Time: O(n+k)\nSpace: O(n+k)",
+                "complexity": "Time: O(n+k), or O(n log n) for the Merge Sort fallback\nSpace: O(n+k), or O(n) for the fallback",
                 "best_case": "O(n+k)",
-                "worst_case": "O(n+k)",
+                "worst_case": "O(n+k) within the bucket limit, otherwise O(n log n)",
                 "stable": True,
                 "wiki": "https://en.wikipedia.org/wiki/Counting_sort"
             },
             "Bogo Sort": {
-                "description": "A highly inefficient algorithm that randomly shuffles the array until it is sorted.",
+                "description": "Shuffles the array until it is sorted or reports an incomplete run after 500 shuffles.",
                 "pseudocode": """procedure bogoSort(A : list)
-        while not isSorted(A) do
+        shuffles = 0
+        while not isSorted(A) and shuffles < 500 do
             shuffle(A)
+            shuffles = shuffles + 1
         end while
+        if not isSorted(A) then report incomplete
     end procedure""",
-                "complexity": "Time: O((n+1)!)\nSpace: O(1)",
+                "complexity": "Time: O(n) per shuffle, up to 500 shuffles\nSpace: O(1) auxiliary, excluding animation frames",
                 "best_case": "O(n)",
-                "worst_case": "O(∞)",
+                "worst_case": "500 shuffles and 501 sortedness checks",
                 "stable": False,
                 "wiki": "https://en.wikipedia.org/wiki/Bogosort"
             },

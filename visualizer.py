@@ -377,9 +377,12 @@ class SortingVisualizer:
             if split_index == 0:
                 self.canvas.create_line(section_width, 0, section_width, c_height, fill="#636e72", dash=(4,4), tags="split_0")
 
-        max_val = max(array) if array else 1
-        normalized_data = [i / max_val for i in array]
         mode = self.viz_mode.get()
+        if mode != "Image Pixels":
+            values = [value if isinstance(value, int) else float(value) for value in array]
+            baseline = min(0, min(values))
+            span = max(values) - baseline or 1
+            normalized_data = [(value - baseline) / span for value in values]
 
         if mode == "Bars":
             n = len(array)
@@ -977,6 +980,9 @@ class SortingVisualizer:
             if active1: self.log_to_console(f"{a1} finished!", level="success")
             active1 = False
             self.draw_bars(self.data1, [BAR_COLOR]*len(self.data1), split_index=0, split_total=2)
+        except BogoSortLimitReached as error:
+            active1 = False
+            self.log_to_console(f"Left side: {error}", level="error")
             
         try:
             if active2:
@@ -987,6 +993,9 @@ class SortingVisualizer:
             if active2: self.log_to_console(f"{a2} finished!", level="success")
             active2 = False
             self.draw_bars(self.data2, [BAR_COLOR]*len(self.data2), split_index=1, split_total=2)
+        except BogoSortLimitReached as error:
+            active2 = False
+            self.log_to_console(f"Right side: {error}", level="error")
             
         if not active1 and not active2:
             self.sorting = False

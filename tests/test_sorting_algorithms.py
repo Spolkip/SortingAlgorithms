@@ -1,9 +1,10 @@
 from itertools import zip_longest
+from unittest.mock import patch
 
 from sorting_algorithms import (
     bubble_sort, insertion_sort, selection_sort, merge_sort,
     quick_sort, heap_sort, shell_sort, counting_sort, radix_sort,
-    bogo_sort, cocktail_shaker_sort, gnome_sort, tim_sort
+    bogo_sort, cocktail_shaker_sort, gnome_sort, tim_sort, BogoSortLimitReached
 )
 
 ALGORITHMS = [
@@ -84,3 +85,37 @@ def test_quick_sort_accumulates_metrics():
 
     for data in ([], [42]):
         assert [frame[2:] for frame in quick_sort(data, "base", "highlight")] == [(0, 0, 0)]
+
+
+def test_radix_sort_signed_integers():
+    for data in ([-8, 3, -15, 0, -8, 112], [-3, -20, -1, -3], [-5, -5]):
+        for order in ("Ascending", "Descending"):
+            for result, _, comparisons, _, _ in radix_sort(list(data), "base", "highlight", order):
+                assert comparisons == 0
+            assert result == sorted(data, reverse=order == "Descending")
+
+
+def test_counting_sort_wide_ranges():
+    data = [10**30, -10**30, -5, 0, -5]
+    for order in ("Ascending", "Descending"):
+        assert run_sort(counting_sort, data, order) == sorted(data, reverse=order == "Descending")
+        dense = [-5, 0, -5, 1]
+        assert run_sort(counting_sort, dense, order) == sorted(dense, reverse=order == "Descending")
+
+
+def test_bogo_sort_reports_shuffle_limit():
+    generator = bogo_sort([2, 1], "base", "highlight")
+    with patch("sorting_algorithms.random.randrange", side_effect=lambda stop: stop - 1):
+        for _ in range(500):
+            arr, _, _, _, _ = next(generator)
+            assert arr == [2, 1]
+        try:
+            next(generator)
+        except BogoSortLimitReached:
+            pass
+        else:
+            raise AssertionError("Bogo Sort should report the unsorted result")
+
+    with patch("sorting_algorithms.random.randrange", return_value=0):
+        frames = list(bogo_sort([2, 1], "base", "highlight"))
+    assert frames[-1] == ([1, 2], ["base", "base"], 2, 1, 6)
